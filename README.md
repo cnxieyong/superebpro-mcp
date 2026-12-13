@@ -1,3 +1,36 @@
+> ## 本仓库说明（私有备份）
+>
+> - **来源**：克隆自 [qocfick-dotcom/superebpro-mcp](https://github.com/qocfick-dotcom/superebpro-mcp) 提交 `407a263`。原作者未授予开源许可，本仓库仅作个人备份，**不要公开**。
+> - **与原版的区别（本地补丁）**：
+>   1. 支持更多 EBPro 版本：环境变量 `SUPEREBPRO_EXTRA_EXE_SHA256` 填入你电脑上 `EasyBuilder Pro.exe` 的 SHA256（多个用逗号隔开），就能在非认证版本（如 V6.10.02.421s）上使用界面功能。
+>   2. 编译结果判断改为读 “N 错误” 汇总行，返回里多了 `summary` 字段。
+>   3. 新增元件类型 `toggle_switch`（切换开关）。
+>   4. 新增两个工具 `ebpro_tag_rules`、`ebpro_tag_generate`（PLC 标签地址规则与按标签生成页面），需另装本地模块 `ebpro_tagbind`（不在本仓库里）。
+>   5. 工程检查跳过非字符串的文件名条目，避免报错。
+> - **安装**：Windows + 自备 EasyBuilder Pro（不随仓库分发）。运行 `install.ps1` 或在 `.venv` 里 `pip install -e .`。
+> - **MCP 配置示例**（Claude Code、Cline、Cherry Studio 等通用）：
+>
+> ```json
+> {
+>   "mcpServers": {
+>     "superebpro": {
+>       "command": "D:\\mcp\\superebpro-mcp\\.venv\\Scripts\\python.exe",
+>       "args": ["-m", "superebpro.server"],
+>       "env": {
+>         "PYTHONUTF8": "1",
+>         "EBPRO_EXE": "C:\\EBpro\\EasyBuilder Pro.exe",
+>         "SUPEREBPRO_EXTRA_EXE_SHA256": "<你的 EasyBuilder Pro.exe 的 SHA256>"
+>       }
+>     }
+>   }
+> }
+> ```
+>
+> 查 SHA256：PowerShell 里运行 `(Get-FileHash 'C:\EBpro\EasyBuilder Pro.exe').Hash.ToLower()`。
+> - **安全**：没有下载到触摸屏的功能；工程请在副本上改。
+
+---
+
 # SuperEBPro — Weintek EasyBuilder Pro MCP
 
 **威纶通 HMI 工程生成、界面改版与 JS 可视化工具 · v0.4**
