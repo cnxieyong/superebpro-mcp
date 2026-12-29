@@ -1,35 +1,3 @@
-> ## SuperEBPro 升级版
->
-> - **升级内容**：
->   1. 支持更多 EBPro 版本：环境变量 `SUPEREBPRO_EXTRA_EXE_SHA256` 填入你电脑上 `EasyBuilder Pro.exe` 的 SHA256（多个用逗号隔开），就能在非认证版本（如 V6.10.02.421s）上使用界面功能。
->   2. 编译结果判断改为读 “N 错误” 汇总行，返回里多了 `summary` 字段。
->   3. 新增元件类型 `toggle_switch`（切换开关）。
->   4. 新增两个工具 `ebpro_tag_rules`、`ebpro_tag_generate`（PLC 标签地址规则与按标签生成页面），需另装本地模块 `ebpro_tagbind`（不在本仓库里）。
->   5. 工程检查跳过非字符串的文件名条目，避免报错。
-> - **安装**：Windows + 自备 EasyBuilder Pro（不随仓库分发）。运行 `install.ps1` 或在 `.venv` 里 `pip install -e .`。
-> - **MCP 配置示例**（Claude Code、Cline、Cherry Studio 等通用）：
->
-> ```json
-> {
->   "mcpServers": {
->     "superebpro": {
->       "command": "D:\\mcp\\superebpro-mcp\\.venv\\Scripts\\python.exe",
->       "args": ["-m", "superebpro.server"],
->       "env": {
->         "PYTHONUTF8": "1",
->         "EBPRO_EXE": "C:\\EBpro\\EasyBuilder Pro.exe",
->         "SUPEREBPRO_EXTRA_EXE_SHA256": "<你的 EasyBuilder Pro.exe 的 SHA256>"
->       }
->     }
->   }
-> }
-> ```
->
-> 查 SHA256：PowerShell 里运行 `(Get-FileHash 'C:\EBpro\EasyBuilder Pro.exe').Hash.ToLower()`。
-> - **安全**：没有下载到触摸屏的功能；工程请在副本上改。
-
----
-
 # SuperEBPro — Weintek EasyBuilder Pro MCP
 
 **威纶通 HMI 工程生成、界面改版与 JS 可视化工具 · v0.4**
@@ -38,7 +6,7 @@ MCP server for Weintek EasyBuilder Pro: native HMI generation, UI restyling, Jav
 
 威纶通 EasyBuilder Pro 原生 HMI 工程工具。统一 Python 核心、CLI、stdio MCP 和 Agent Skill，覆盖离线工程生成、保留动作的 UI 改版、原生 JS 对象源码接入，以及官方编译和离线巡检。
 
-## 当前能力
+## 功能
 
 | 方向 | 可以做什么 | 交付/边界 |
 |---|---|---|
@@ -47,9 +15,13 @@ MCP server for Weintek EasyBuilder Pro: native HMI generation, UI restyling, Jav
 | 布局到工程 | 同一份布局 JSON 生成预览、静态底图、按钮状态图和 restyle v2 规范 | HTML/CSS 在电脑端渲染成资产，HMI 运行原生控件 |
 | 原生编辑器 | 识别已打开工程、捕获/粘贴原生对象、精确打开工程 | “编辑器连接”不表示连接 PLC 在线控制 |
 | JS 高级画面 | 向已有 JS 对象写入源码，读回核对，可调整位置尺寸 | 配置订阅需预先建立；提供 Canvas 2.5D 接入指南 |
+| 切换开关 | 生成 `toggle_switch` 元件 | 按下切换状态 |
+| PLC 标签 | 查看标签地址规则、按标签生成页面（`ebpro_tag_rules`、`ebpro_tag_generate`） | 需另装本地模块 `ebpro_tagbind`，不在本仓库里 |
+| 编译结果 | 读取 “N 错误” 汇总行判断是否通过，返回 `summary` | 以官方编译输出为准 |
+| 多版本支持 | 用 `SUPEREBPRO_EXTRA_EXE_SHA256` 放行其他 EBPro 版本（如 V6.10.02.421s） | 多个 SHA256 用逗号隔开；放行不等于已完整验证 |
 | 验证与交付 | 字体检查、绑定审计、官方完整字体编译、模拟器逐步截图、哈希清单 | 不含 HMI 下载或 PLC 在线控制；实机另行验收 |
 
-共有 **36 个 MCP 工具**。完整范围见 [能力表](docs/CAPABILITIES.md)，接口与参数见 [工具索引](docs/TOOLS.md)。
+共有 **38 个 MCP 工具**。完整范围见 [能力表](docs/CAPABILITIES.md)，接口与参数见 [工具索引](docs/TOOLS.md)。
 
 ## HMI 审美与布局参考
 
@@ -64,9 +36,9 @@ MCP server for Weintek EasyBuilder Pro: native HMI generation, UI restyling, Jav
 
 参考图用于设计讨论，不是可下载 HMI 工程，也不是设备性能证明。项目坐标、绑定、互锁与动作必须按用户自己的工程重新核对。
 
-## 安装与迁移
+## 安装
 
-Windows x64、Python 3.13。编辑器操作限定已校验的 EasyBuilder Pro **6.10.02.284s** 与匹配字体；布局渲染还需本机 Edge/Chrome（可用 `SUPEREBPRO_BROWSER` 指定）。
+Windows x64、Python 3.13。编辑器操作默认限定已校验的 EasyBuilder Pro **6.10.02.284s** 与匹配字体，其他版本需设置 `SUPEREBPRO_EXTRA_EXE_SHA256`；布局渲染还需本机 Edge/Chrome（可用 `SUPEREBPRO_BROWSER` 指定）。
 
 ```powershell
 .\install.ps1 -Direct -ConfigureCodex
@@ -78,6 +50,26 @@ Windows x64、Python 3.13。编辑器操作限定已校验的 EasyBuilder Pro **
 `-Direct` 安装固定版本及 SHA256 的可选 emtp-toolkit 1.0.0；完整工程、restyle 和布局路线需要它。本库不捆绑第三方 wheel、EasyBuilder Pro、官方模板或字体，使用者提供合法安装。只用原生剪贴板路线可省略 `-Direct`。
 
 `-ConfigureCodex` 备份配置并注册 MCP 与 Skill；其他 Agent 使用 stdio：command 为安装目录下 `.venv/Scripts/python.exe`，args 为 `["-m","superebpro.server"]`，env 为 `{"PYTHONUTF8":"1","PYTHONDONTWRITEBYTECODE":"1"}`。注册后重新加载工具会话。无需原开发机路径；不要复制旧虚拟环境、窗口句柄或日志。
+
+MCP 配置示例（Claude Code、Cline、Cherry Studio 等通用）：
+
+```json
+{
+  "mcpServers": {
+    "superebpro": {
+      "command": "D:\\mcp\\superebpro-mcp\\.venv\\Scripts\\python.exe",
+      "args": ["-m", "superebpro.server"],
+      "env": {
+        "PYTHONUTF8": "1",
+        "EBPRO_EXE": "C:\\EBpro\\EasyBuilder Pro.exe",
+        "SUPEREBPRO_EXTRA_EXE_SHA256": "<你的 EasyBuilder Pro.exe 的 SHA256>"
+      }
+    }
+  }
+}
+```
+
+查 SHA256：PowerShell 里运行 `(Get-FileHash 'C:\EBpro\EasyBuilder Pro.exe').Hash.ToLower()`。
 
 ## 使用流程
 
