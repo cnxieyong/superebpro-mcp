@@ -1,6 +1,5 @@
 > ## SuperEBPro 升级版
 >
-> - **基于** [qocfick-dotcom/superebpro-mcp](https://github.com/qocfick-dotcom/superebpro-mcp) 升级（原版未附开源许可证）。
 > - **升级内容**：
 >   1. 支持更多 EBPro 版本：环境变量 `SUPEREBPRO_EXTRA_EXE_SHA256` 填入你电脑上 `EasyBuilder Pro.exe` 的 SHA256（多个用逗号隔开），就能在非认证版本（如 V6.10.02.421s）上使用界面功能。
 >   2. 编译结果判断改为读 “N 错误” 汇总行，返回里多了 `summary` 字段。
